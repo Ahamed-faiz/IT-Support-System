@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSupport | Help Desk</title>
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#6b7890;--line:#e3e9f2;
+  --primary:#3559e8;--primary-dark:#2445c5;--nav:#101a31;--nav-muted:#a9b5ce;
+  --green:#16845b;--amber:#a76508;--red:#c0394b;--shadow:0 12px 34px rgba(23,32,51,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}
+.sidebar{background:var(--nav);color:#fff;padding:25px 17px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:#4f6df5;display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand strong{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:var(--nav-muted);font-size:11px;margin-top:1px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#7888a8;padding:0 11px;margin-bottom:7px}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:var(--nav-muted);display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:10px;font-weight:600}
+.nav button .nav-icon{width:19px;text-align:center;font-size:16px}
+.nav button.active,.nav button:hover{background:#243252;color:#fff}
+.sidebar-bottom{margin-top:auto;padding:14px 12px;border-top:1px solid #293653;color:var(--nav-muted);font-size:12px}
+.main{min-width:0}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:15px}
+.topbar h1{font-size:20px;margin:0}.topbar p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.user-area{display:flex;align-items:center;gap:11px}.avatar{width:37px;height:37px;border-radius:50%;background:#e8edff;color:#3559e8;display:grid;place-items:center;font-weight:800}
+.user-area strong{display:block;font-size:13px}.user-area small{color:var(--muted);font-size:11px}
+.content{padding:28px 32px;max-width:1500px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-head h2{margin:0;font-size:22px;letter-spacing:-.4px}.page-head p{margin:5px 0 0;color:var(--muted)}
+.btn{border:1px solid transparent;border-radius:9px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary-dark)}
+.btn-light{background:#fff;border-color:var(--line);color:var(--ink)}.btn-light:hover{background:#f7f9fd}
+.btn-danger{background:#fff1f2;color:var(--red);border-color:#ffd7dc}
+.btn-small{padding:6px 10px;font-size:12px;border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 10px rgba(23,32,51,.02)}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:650}
+.stat-icon{width:33px;height:33px;border-radius:10px;background:#edf1ff;color:var(--primary);display:grid;place-items:center}
+.stat-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 10px rgba(23,32,51,.02);overflow:hidden}
+.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-head h3{font-size:15px;margin:0}.panel-head p{color:var(--muted);margin:4px 0 0;font-size:12px}
+.panel-body{padding:20px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.input,.select,.textarea{width:100%;border:1px solid #dbe2ed;background:#fff;border-radius:9px;padding:10px 12px;color:var(--ink);outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:#8ba0ff;box-shadow:0 0 0 3px #e9edff}
+.textarea{min-height:105px;resize:vertical}
+.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:700;color:#4e5b72}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#7c879b;background:#fafbfd;padding:12px 18px;border-bottom:1px solid var(--line)}
+td{padding:14px 18px;border-bottom:1px solid #edf1f6;vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:0}
+.ticket-title{font-weight:750}.ticket-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.pill-open{background:#fff3d9;color:#93600a}.pill-assigned{background:#e9edff;color:#3f55bd}
+.pill-progress{background:#e5f3ff;color:#17679d}.pill-resolved{background:#e2f7ed;color:#14724e}
+.pill-closed{background:#edf0f4;color:#5d687a}.pill-reopened{background:#f5e8ff;color:#8545ad}
+.pill-low{background:#e8f7ed;color:#247448}.pill-medium{background:#fff5d9;color:#946300}
+.pill-high{background:#ffe9df;color:#b44d20}.pill-critical{background:#ffe4e8;color:#b32740}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:5px}
+.grid-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:18px}
+.action-row{display:flex;gap:7px;flex-wrap:wrap}
+.modal-backdrop{position:fixed;inset:0;background:rgba(12,20,39,.52);display:grid;place-items:center;padding:20px;z-index:20}
+.modal{background:#fff;width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.2)}
+.modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:17px}.modal-close{border:0;background:#f2f4f8;border-radius:8px;width:32px;height:32px}
+.modal-body{padding:22px}.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:50;max-width:360px;padding:13px 17px;border-radius:11px;background:#172033;color:white;box-shadow:var(--shadow)}
+.toast.error{background:#a92e43}.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:#fff}
+.login-visual{background:linear-gradient(145deg,#101a31,#263e77);color:#fff;padding:8vw;display:flex;flex-direction:column;justify-content:center}
+.login-visual h1{font-size:clamp(30px,4vw,52px);line-height:1.12;letter-spacing:-1.5px;margin:20px 0}
+.login-visual p{color:#c5d0e7;max-width:430px;font-size:15px}
+.login-art{margin-top:40px;border:1px solid #40547b;background:#192847;border-radius:16px;padding:20px;max-width:450px}
+.art-line{height:10px;background:#31446b;border-radius:8px;margin:10px 0}.art-line.short{width:55%}.art-ticket{padding:13px;background:#22345a;border-radius:10px;margin-top:12px;display:flex;justify-content:space-between}
+.login-side{display:grid;place-items:center;padding:28px}.login-card{width:min(390px,100%)}.login-card h2{font-size:27px;margin:0 0 7px}.login-card>p{color:var(--muted);margin:0 0 25px}
+.login-card form{display:grid;gap:15px}.login-card .btn{width:100%;padding:12px}.login-foot{font-size:11px;color:var(--muted);margin-top:17px}
+.inline-link{color:var(--primary);border:0;background:none;padding:0;font-weight:750}
+.notice{background:#fff7e7;border:1px solid #ffe4ad;color:#80580a;padding:12px;border-radius:9px;font-size:12px}
+@media(max-width:1000px){.app{grid-template-columns:205px 1fr}.content{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}.sidebar{padding:12px;gap:12px}.brand{padding:3px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.topbar{height:auto;padding:15px 18px}.content{padding:17px}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:24px}.login-wrap{grid-template-columns:1fr}.login-visual{display:none}.login-side{min-height:100vh}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast hidden"></div>
+<div id="modal-root"></div>
+<script>
+const API = ""; // Same-origin when index.html is served from Spring Boot.
+const $ = (id) => document.getElementById(id);
+const state = { token:"", user:null, page:"dashboard", tickets:[], users:[], categories:[], stats:null };
+const roleLabel = {ADMIN:"Administrator", EMPLOYEE:"Employee", TECHNICIAN:"Technician"};
+const statusClass = {OPEN:"open",ASSIGNED:"assigned",IN_PROGRESS:"progress",RESOLVED:"resolved",CLOSED:"closed",REOPENED:"reopened"};
+const priorityClass = {LOW:"low",MEDIUM:"medium",HIGH:"high",CRITICAL:"critical"};
+
+function toast(message, error=false){
+  const el=$("toast"); el.textContent=message; el.className="toast"+(error?" error":"");
+  setTimeout(()=>el.classList.add("hidden"),3600);
+}
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function pretty(value){return String(value||"").replaceAll("_"," ").toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());}
+function pill(value, kind="status"){
+  const cls=kind==="priority"?(priorityClass[value]||"medium"):(statusClass[value]||"open");
+  return `<span class="pill pill-${cls}">${escapeHtml(pretty(value))}</span>`;
+}
+function initials(name){return (name||"U").trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase();}
+function authHeader(){return state.token?{"Authorization":"Basic "+state.token}:{};}
+async function api(path, options={}){
+  const headers={...authHeader(),...(options.headers||{})};
+  if(options.body && !headers["Content-Type"]) headers["Content-Type"]="application/json";
+  const response=await fetch(API+path,{...options,headers});
+  const text=await response.text();
+  let data=null; try{data=text?JSON.parse(text):null;}catch{data=text;}
+  if(!response.ok){
+    let message=(data&&data.message)||(typeof data==="string"&&data)||(response.status+" "+response.statusText);
+    if(response.status===401) message="Login failed or your session is not authorized.";
+    if(response.status===403) message="You do not have permission to perform this action.";
+    throw new Error(message);
+  }
+  return data;
+}
+function renderLogin(){
+  $("root").innerHTML=`
+  <div class="login-wrap">
+    <section class="login-visual">
+      <div class="brand"><div class="brand-mark">IT</div><div><strong>ITSupport</strong><small>Help desk workspace</small></div></div>
+      <h1>Support that<br>keeps work moving.</h1>
+      <p>Report technical issues, follow ticket progress, and help your team get back to work.</p>
+      <div class="login-art"><div style="display:flex;gap:9px;align-items:center"><div class="brand-mark" style="width:28px;height:28px;font-size:12px">✓</div><b>Ticket overview</b></div><div class="art-line"></div><div class="art-line short"></div><div class="art-ticket"><span>Network issue</span><span style="color:#b8cbff">In progress</span></div><div class="art-ticket"><span>Printer request</span><span style="color:#9de3bf">Resolved</span></div></div>
+    </section>
+    <section class="login-side"><div class="login-card">
+      <h2>Welcome back</h2><p>Sign in to your ITSupport account.</p>
+      <form id="login-form">
+        <div class="field"><label>Email address</label><input class="input" id="login-email" type="email" placeholder="you@company.com" required autocomplete="username"></div>
+        <div class="field"><label>Password</label><input class="input" id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password"></div>
+        <button class="btn btn-primary" type="submit">Sign in <span>→</span></button>
+      </form>
+      <div style="margin-top:18px;font-size:13px;color:var(--muted)">New employee? <button class="inline-link" id="show-register">Create an account</button></div>
+      <div class="login-foot">Authentication uses your Spring Boot backend. Your password is not stored in this page.</div>
+    </div></section>
+  </div>`;
+  $("login-form").addEventListener("submit",login);
+  $("show-register").addEventListener("click",renderRegister);
+}
+function renderRegister(){
+  $("root").innerHTML=`
+  <div class="login-wrap"><section class="login-visual"><div class="brand"><div class="brand-mark">IT</div><div><strong>ITSupport</strong><small>Help desk workspace</small></div></div><h1>Get support.<br>Stay productive.</h1><p>Create an employee account to report and track IT issues.</p></section>
+  <section class="login-side"><div class="login-card"><h2>Create employee account</h2><p>Registration creates an EMPLOYEE account.</p>
+  <form id="register-form">
+    <div class="field"><label>Full name</label><input class="input" id="reg-name" required maxlength="100" placeholder="Your full name"></div>
+    <div class="field"><label>Email</label><input class="input" id="reg-email" type="email" required placeholder="you@company.com"></div>
+    <div class="field"><label>Password (at least 8 characters)</label><input class="input" id="reg-password" type="password" minlength="8" required></div>
+    <button class="btn btn-primary">Create account</button>
+  </form><p style="margin-top:17px;font-size:13px">Already registered? <button class="inline-link" id="show-login">Sign in</button></p></div></section></div>`;
+  $("register-form").addEventListener("submit",register);
+  $("show-login").addEventListener("click",renderLogin);
+}
+async function login(event){
+  event.preventDefault();
+  const email=$("login-email").value.trim().toLowerCase(), password=$("login-password").value;
+  state.token=btoa(unescape(encodeURIComponent(email+":"+password)));
+  try{
+    state.user=await api("/api/auth/me");
+    if(!state.user || !state.user.role) throw new Error("The /api/auth/me response did not include a role.");
+    await renderApp();
+  }catch(e){state.token="";state.user=null;toast(e.message,true);}
+}
+async function register(event){
+  event.preventDefault();
+  const payload={fullName:$("reg-name").value.trim(),email:$("reg-email").value.trim().toLowerCase(),password:$("reg-password").value};
+  try{await api("/api/auth/register",{method:"POST",body:JSON.stringify(payload)});toast("Account created. Please sign in.");renderLogin();}
+  catch(e){toast(e.message,true);}
+}
+function logout(){state.token="";state.user=null;state.tickets=[];state.users=[];renderLogin();}
+function navItems(){
+  if(state.user.role==="ADMIN")return [["dashboard","▦","Dashboard"],["tickets","▤","All tickets"],["users","♙","Users"],["categories","▧","Categories"]];
+  if(state.user.role==="TECHNICIAN")return [["tickets","▤","Assigned tickets"]];
+  return [["dashboard","▦","Dashboard"],["tickets","▤","My tickets"]];
+}
+function renderShell(){
+  const items=navItems();
+  $("root").innerHTML=`<div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">IT</div><div><strong>ITSupport</strong><small>Help desk workspace</small></div></div>
+      <div><div class="nav-label">Workspace</div><nav class="nav">${items.map(([key,icon,label])=>`<button data-page="${key}" class="${state.page===key?"active":""}"><span class="nav-icon">${icon}</span>${label}</button>`).join("")}</nav></div>
+      <div class="sidebar-bottom">IT Support Management<br><span style="color:#7585a4">Backend-connected workspace</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><h1>${escapeHtml(roleLabel[state.user.role]||"Workspace")}</h1><p>Manage requests and keep issues moving.</p></div>
+      <div class="user-area"><div class="avatar">${escapeHtml(initials(state.user.fullName))}</div><div><strong>${escapeHtml(state.user.fullName)}</strong><small>${escapeHtml(state.user.email)} · ${escapeHtml(pretty(state.user.role))}</small></div><button class="btn btn-light btn-small" id="logout">Log out</button></div></header>
+      <section class="content" id="page-content"></section>
+    </main></div>`;
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{state.page=b.dataset.page;renderShell();loadPage();}));
+  $("logout").addEventListener("click",logout);
+}
+async function renderApp(){state.page=state.user.role==="TECHNICIAN"?"tickets":"dashboard";renderShell();await loadPage();}
+async function loadPage(){
+  const el=$("page-content");el.innerHTML=`<div class="empty"><strong>Loading workspace…</strong>Please wait while data is retrieved from the backend.</div>`;
+  try{
+    if(state.user.role==="ADMIN"){
+      if(state.page==="dashboard"){state.stats=await api("/api/admin/dashboard");state.tickets=await api("/api/admin/tickets");renderAdminDashboard();}
+      else if(state.page==="tickets"){state.tickets=await api("/api/admin/tickets");renderAdminTickets();}
+      else if(state.page==="users"){state.users=await api("/api/admin/users");renderUsers();}
+      else if(state.page==="categories"){state.categories=await api("/api/categories");renderCategories(true);}
+    }else if(state.user.role==="TECHNICIAN"){
+      state.tickets=await api("/api/technician/tickets");renderTechnicianTickets();
+    }else{
+      if(state.page==="dashboard"){state.tickets=await api("/api/tickets/my");renderEmployeeDashboard();}
+      else {state.tickets=await api("/api/tickets/my");renderEmployeeTickets();}
+    }
+  }catch(e){el.innerHTML=`<div class="panel"><div class="empty"><strong>Could not load this page</strong>${escapeHtml(e.message)}<br><button class="btn btn-light" style="margin-top:14px" onclick="loadPage()">Try again</button></div></div>`;}
+}
+function statCard(label,value,icon){return `<div class="stat"><div class="stat-top"><span>${escapeHtml(label)}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value??0}</div></div>`;}
+function pageHead(title,description,button=""){return `<div class="page-head"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div>${button}</div>`;}
+function ticketRows(tickets,actions=true){
+  if(!tickets?.length)return `<tr><td colspan="6"><div class="empty"><strong>No tickets yet</strong>When a ticket is available, it will appear here.</div></td></tr>`;
+  return tickets.map(t=>`<tr>
+    <td><div class="ticket-title">#${t.id} · ${escapeHtml(t.subject)}</div><div class="ticket-sub">${escapeHtml(t.category||"Uncategorized")} · ${escapeHtml((t.createdBy||"").toString())}</div></td>
+    <td>${pill(t.priority,"priority")}</td><td>${pill(t.status)}</td>
+    <td>${escapeHtml(t.assignedTo||"Unassigned")}</td>
+    <td>${escapeHtml(dateText(t.createdAt))}</td>
+    <td>${actions?`<button class="btn btn-light btn-small" onclick="openTicket(${t.id})">Details</button>`:"—"}</td>
+  </tr>`).join("");
+}
+function dateText(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?escapeHtml(value):d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}
+function tablePanel(title,subtitle,tickets,action=true){return `<div class="panel"><div class="panel-head"><div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(subtitle)}</p></div></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Priority</th><th>Status</th><th>Assigned to</th><th>Created</th><th>Action</th></tr></thead><tbody>${ticketRows(tickets,action)}</tbody></table></div></div>`;}
+function renderEmployeeDashboard(){
+  const open=state.tickets.filter(t=>!["CLOSED","RESOLVED"].includes(t.status)).length;
+  $("page-content").innerHTML=pageHead("My dashboard","A quick view of your IT requests.",`<button class="btn btn-primary" onclick="openCreateTicket()">＋ Create ticket</button>`)
+    +`<div class="stats">${statCard("My tickets",state.tickets.length,"▤")}${statCard("Needs attention",open,"◷")}${statCard("Resolved",state.tickets.filter(t=>t.status==="RESOLVED").length,"✓")}${statCard("Closed",state.tickets.filter(t=>t.status==="CLOSED").length,"▣")}</div>`
+    +tablePanel("Recent tickets","Your latest support requests",state.tickets.slice(0,6));
+}
+function renderEmployeeTickets(){
+  $("page-content").innerHTML=pageHead("My tickets","View and follow up on the requests you submitted.",`<button class="btn btn-primary" onclick="openCreateTicket()">＋ Create ticket</button>`)
+    +tablePanel("All my tickets","Select Details to view comments and ticket history.",state.tickets);
+}
+function renderAdminDashboard(){
+  const s=state.stats||{};
+  $("page-content").innerHTML=pageHead("Admin overview","Monitor ticket volume and your support team.")
+    +`<div class="stats">${statCard("Total tickets",s.totalTickets,"▤")}${statCard("Open",s.open,"◷")}${statCard("In progress",s.inProgress,"⚙")}${statCard("Resolved",s.resolved,"✓")}${statCard("Employees",s.totalEmployees,"♙")}${statCard("Technicians",s.totalTechnicians,"♧")}</div>`
+    +tablePanel("Ticket queue","Recent requests across the company",awaitMaybeTickets());
+}
+function awaitMaybeTickets(){return state.tickets;}
+function renderAdminTickets(){
+  $("page-content").innerHTML=pageHead("All tickets","Review, filter and assign company support requests.")
+  +`<div class="panel" style="margin-bottom:18px"><div class="panel-body toolbar"><label for="status-filter" style="font-weight:700;color:var(--muted)">Status</label><select class="select" id="status-filter" style="max-width:220px"><option value="">All statuses</option>${["OPEN","ASSIGNED","IN_PROGRESS","RESOLVED","CLOSED","REOPENED"].map(s=>`<option>${s}</option>`).join("")}</select><button class="btn btn-light" id="filter-button">Apply filter</button><button class="btn btn-light" id="clear-filter">Clear</button></div></div>`
+  +tablePanel("Ticket queue","Choose a ticket to inspect or assign it.",state.tickets);
+  $("filter-button").onclick=async()=>{const value=$("status-filter").value;try{state.tickets=await api("/api/admin/tickets"+(value?"?status="+encodeURIComponent(value):""));renderAdminTickets();if(value)$("status-filter").value=value;}catch(e){toast(e.message,true);}};
+  $("clear-filter").onclick=async()=>{state.tickets=await api("/api/admin/tickets");renderAdminTickets();};
+}
+function renderTechnicianTickets(){
+  $("page-content").innerHTML=pageHead("Assigned tickets","Work through the support requests assigned to you.")
+  +`<div class="stats">${statCard("Assigned to me",state.tickets.length,"▤")}${statCard("Waiting",state.tickets.filter(t=>t.status==="ASSIGNED").length,"◷")}${statCard("In progress",state.tickets.filter(t=>t.status==="IN_PROGRESS").length,"⚙")}${statCard("Resolved",state.tickets.filter(t=>t.status==="RESOLVED").length,"✓")}</div>`
+  +tablePanel("My work queue","Open a ticket to accept or resolve it.",state.tickets);
+}
+function renderUsers(){
+  const users=state.users||[];
+  $("page-content").innerHTML=pageHead("User management","Review employees and technicians.",`<button class="btn btn-primary" onclick="openCreateTechnician()">＋ Add technician</button>`)
+  +`<div class="panel"><div class="panel-head"><div><h3>Users</h3><p>${users.length} account(s)</p></div><select id="role-filter" class="select" style="max-width:180px"><option value="">All roles</option><option>EMPLOYEE</option><option>TECHNICIAN</option><option>ADMIN</option></select></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>${users.map(u=>`<tr><td class="ticket-title">${escapeHtml(u.fullName)}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(pretty(u.role))}</td><td>${u.active?'<span class="pill pill-resolved">Active</span>':'<span class="pill pill-closed">Inactive</span>'}</td><td><button class="btn btn-light btn-small" onclick="toggleUser(${u.id},${!u.active})">${u.active?"Deactivate":"Activate"}</button></td></tr>`).join("")||`<tr><td colspan="5"><div class="empty">No users found.</div></td></tr>`}</tbody></table></div></div>`;
+  $("role-filter").onchange=()=>{const role=$("role-filter").value;document.querySelectorAll("tbody tr").forEach((tr,i)=>{const u=users[i];if(u)tr.style.display=!role||u.role===role?"":"none";});};
+}
+async function toggleUser(id,value){try{await api(`/api/admin/users/${id}/active?value=${value}`,{method:"PATCH"});toast("User status updated.");state.users=await api("/api/admin/users");renderUsers();}catch(e){toast(e.message,true);}}
+function renderCategories(isAdmin){
+  const categories=state.categories||[];
+  $("page-content").innerHTML=pageHead("Ticket categories","Categories help route and organize employee requests.",isAdmin?`<button class="btn btn-primary" onclick="openCreateCategory()">＋ Add category</button>`:"")
+  +`<div class="panel"><div class="panel-head"><div><h3>Categories</h3><p>${categories.length} available</p></div></div><div class="panel-body" style="display:flex;gap:10px;flex-wrap:wrap">${categories.map(c=>`<span class="pill pill-assigned" style="font-size:12px;padding:8px 13px">${escapeHtml(c.name)}</span>`).join("")||"No categories available."}</div></div>`;
+}
+function modal(title,body,submitLabel,onSubmit){
+  $("modal-root").innerHTML=`<div class="modal-backdrop" id="modal-backdrop"><div class="modal"><div class="modal-head"><h3>${escapeHtml(title)}</h3><button class="modal-close" id="modal-close">×</button></div><form id="modal-form"><div class="modal-body">${body}</div><div class="modal-foot"><button type="button" class="btn btn-light" id="modal-cancel">Cancel</button><button class="btn btn-primary" type="submit">${escapeHtml(submitLabel)}</button></div></form></div></div>`;
+  $("modal-close").onclick=closeModal;$("modal-cancel").onclick=closeModal;
+  $("modal-backdrop").addEventListener("click",e=>{if(e.target.id==="modal-backdrop")closeModal();});
+  $("modal-form").addEventListener("submit",async e=>{e.preventDefault();await onSubmit(e);});
+}
+function closeModal(){$("modal-root").innerHTML="";}
+async function openCreateTicket(){
+  try{state.categories=await api("/api/categories");}catch(e){toast(e.message,true);return;}
+  modal("Create support ticket",`
+    <div class="form-grid">
+      <div class="field full"><label>Subject</label><input class="input" id="ticket-subject" required maxlength="150" placeholder="Briefly describe the issue"></div>
+      <div class="field full"><label>Description</label><textarea class="textarea" id="ticket-description" required maxlength="2000" placeholder="What happened? Include any error message."></textarea></div>
+      <div class="field"><label>Category</label><select class="select" id="ticket-category" required>${state.categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}</select></div>
+      <div class="field"><label>Priority</label><select class="select" id="ticket-priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></div>
+    </div>`,`Submit ticket`,async()=>{
+      const payload={subject:$("ticket-subject").value.trim(),description:$("ticket-description").value.trim(),categoryId:Number($("ticket-category").value),priority:$("ticket-priority").value};
+      try{const created=await api("/api/tickets",{method:"POST",body:JSON.stringify(payload)});closeModal();toast(`Ticket #${created.id} created.`);state.page="tickets";renderShell();await loadPage();}
+      catch(e){toast(e.message,true);}
+    });
+}
+async function openCreateTechnician(){
+  modal("Add technician",`<div class="form-grid"><div class="field full"><label>Full name</label><input class="input" id="tech-name" required></div><div class="field full"><label>Email</label><input class="input" id="tech-email" type="email" required></div><div class="field full"><label>Temporary password (minimum 8 characters)</label><input class="input" id="tech-password" type="password" minlength="8" required></div></div>`,`Create technician`,async()=>{
+    const payload={fullName:$("tech-name").value.trim(),email:$("tech-email").value.trim().toLowerCase(),password:$("tech-password").value};
+    try{await api("/api/admin/technicians",{method:"POST",body:JSON.stringify(payload)});closeModal();toast("Technician account created.");state.users=await api("/api/admin/users");renderUsers();}
+    catch(e){toast(e.message,true);}
+  });
+}
+async function openCreateCategory(){
+  modal("Add category",`<div class="field"><label>Category name</label><input class="input" id="category-name" required maxlength="80" placeholder="e.g. VPN"></div>`,`Add category`,async()=>{
+    try{await api("/api/admin/categories",{method:"POST",body:JSON.stringify({name:$("category-name").value.trim()})});closeModal();toast("Category added.");state.categories=await api("/api/categories");renderCategories(true);}
+    catch(e){toast(e.message,true);}
+  });
+}
+async function openTicket(id){
+  try{
+    const t=await api(`/api/tickets/${id}`);
+    const isAdmin=state.user.role==="ADMIN",isTech=state.user.role==="TECHNICIAN",isEmployee=state.user.role==="EMPLOYEE";
+    let actions="";
+    if(isAdmin){
+      const techs=(await api("/api/admin/users?role=TECHNICIAN")).filter(u=>u.active);
+      actions=`<div class="field"><label>Assign technician</label><div class="toolbar"><select class="select" id="assign-tech">${techs.map(u=>`<option value="${u.id}">${escapeHtml(u.fullName)} — ${escapeHtml(u.email)}</option>`).join("")}</select><button type="button" class="btn btn-primary" id="assign-btn">Assign</button></div></div>`;
+    }else if(isTech&&["ASSIGNED","REOPENED"].includes(t.status)){
+      actions=`<button type="button" class="btn btn-primary" id="accept-btn">Accept ticket</button>`;
+    }else if(isTech&&t.status==="IN_PROGRESS"){
+      actions=`<div class="field"><label>Resolution note</label><textarea class="textarea" id="resolution-note" maxlength="2000" required placeholder="Describe what you did to fix the issue"></textarea><button type="button" class="btn btn-primary" id="resolve-btn">Mark resolved</button></div>`;
+    }else if(isEmployee&&t.status==="RESOLVED"){
+      actions=`<button type="button" class="btn btn-primary" id="close-ticket-btn">Confirm and close</button><button type="button" class="btn btn-light" id="reopen-ticket-btn">Reopen ticket</button>`;
+    }else if(isEmployee&&t.status==="CLOSED"){
+      actions=`<button type="button" class="btn btn-light" id="reopen-ticket-btn">Reopen ticket</button>`;
+    }
+    const comments=(t.comments||[]).map(c=>`<div style="padding:11px 0;border-bottom:1px solid var(--line)"><strong>${escapeHtml(c.author)}</strong><span class="ticket-sub" style="float:right">${dateText(c.createdAt)}</span><div style="margin-top:5px">${escapeHtml(c.message)}</div></div>`).join("")||`<div class="ticket-sub">No comments yet.</div>`;
+    const history=(t.history||[]).map(h=>`<div class="ticket-sub" style="padding:7px 0">${escapeHtml(pretty(h.oldStatus||"NEW"))} → <b>${escapeHtml(pretty(h.newStatus))}</b> · ${escapeHtml(h.changedBy)} · ${dateText(h.changedAt)}</div>`).join("")||`<div class="ticket-sub">No status history available.</div>`;
+    modal(`Ticket #${t.id}`,`
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px">${pill(t.status)}${pill(t.priority,"priority")}</div>
+      <h2 style="font-size:20px;margin:0 0 8px">${escapeHtml(t.subject)}</h2><p style="color:var(--muted);margin:0 0 18px">${escapeHtml(t.description)}</p>
+      <div class="form-grid" style="margin-bottom:18px"><div><label class="ticket-sub">Category</label><div>${escapeHtml(t.category||"—")}</div></div><div><label class="ticket-sub">Created by</label><div>${escapeHtml(t.createdBy||"—")}</div></div><div><label class="ticket-sub">Assigned to</label><div>${escapeHtml(t.assignedTo||"Unassigned")}</div></div><div><label class="ticket-sub">Created</label><div>${dateText(t.createdAt)}</div></div></div>
+      ${actions?`<div style="background:#f7f9fd;padding:13px;border-radius:10px;margin-bottom:18px">${actions}</div>`:""}
+      <div class="field" style="margin-bottom:16px"><label>Comments</label><div>${comments}</div><div class="toolbar" style="margin-top:10px"><input class="input" id="comment-message" maxlength="1000" placeholder="Add a comment…" style="flex:1"><button type="button" class="btn btn-light" id="comment-btn">Comment</button></div></div>
+      <div class="field"><label>Status history</label><div>${history}</div></div>
+      ${t.resolutionNote?`<div class="notice" style="margin-top:15px"><b>Resolution note:</b> ${escapeHtml(t.resolutionNote)}</div>`:""}
+    `,"Done",async()=>closeModal());
+    $("modal-form").querySelector(".modal-foot").innerHTML=`<button type="button" class="btn btn-light" id="modal-cancel">Close</button>`;
+    $("modal-cancel").onclick=closeModal;
+    $("comment-btn").onclick=async()=>{const message=$("comment-message").value.trim();if(!message)return;try{await api(`/api/tickets/${id}/comments`,{method:"POST",body:JSON.stringify({message})});toast("Comment added.");await openTicket(id);}catch(e){toast(e.message,true);}};
+    if($("assign-btn"))$("assign-btn").onclick=async()=>{const technicianId=Number($("assign-tech").value);if(!technicianId){toast("Create an active technician first.",true);return;}try{await api(`/api/admin/tickets/${id}/assign`,{method:"PATCH",body:JSON.stringify({technicianId})});toast("Ticket assigned.");closeModal();await loadPage();}catch(e){toast(e.message,true);}};
+    if($("accept-btn"))$("accept-btn").onclick=async()=>{try{await api(`/api/technician/tickets/${id}/accept`,{method:"PATCH"});toast("Ticket accepted.");closeModal();await loadPage();}catch(e){toast(e.message,true);}};
+    if($("resolve-btn"))$("resolve-btn").onclick=async()=>{const note=$("resolution-note").value.trim();if(!note){toast("Please add a resolution note.",true);return;}try{await api(`/api/technician/tickets/${id}/resolve`,{method:"PATCH",body:JSON.stringify({note})});toast("Ticket marked resolved.");closeModal();await loadPage();}catch(e){toast(e.message,true);}};
+    if($("close-ticket-btn"))$("close-ticket-btn").onclick=async()=>{try{await api(`/api/tickets/${id}/close`,{method:"PATCH"});toast("Ticket closed.");closeModal();await loadPage();}catch(e){toast(e.message,true);}};
+    if($("reopen-ticket-btn"))$("reopen-ticket-btn").onclick=async()=>{try{await api(`/api/tickets/${id}/reopen`,{method:"PATCH"});toast("Ticket reopened.");closeModal();await loadPage();}catch(e){toast(e.message,true);}};
+  }catch(e){toast(e.message,true);}
+}
+renderLogin();
+</script>
+</body>
+</html>
